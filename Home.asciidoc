@@ -2,12 +2,12 @@ Welcome to the CUP wiki!
 
 *A.目前基础库包含如下大的Package[每类包含若干小的package及module]:*
 
-    * cup.net 网络操作相关的package. 举例， 获得千兆、万兆网卡信息获取、网络通信协议框架
-    * cup.res 机器资源相关package. 举例， 获得当前机器cpu/mem/net统计信息。 进程资源信息（所有/proc/pid能拿到的资源信息)
-    * cup.shell 操作shell命令相关的package. 举例，支持超时kill的shell命令执行
-    * cup.util 各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器等。
-    * cup.thirdp 第三方的库依赖支持
-    * cup.services 延时及queue执行器、内存池、心跳service等。
+    cup.net 网络操作相关的package. 举例， 获得千兆、万兆网卡信息获取、网络通信协议框架
+    cup.res 机器资源相关package. 举例， 获得当前机器cpu/mem/net统计信息。 进程资源信息（所有/proc/pid能拿到的资源信息)
+    cup.shell 操作shell命令相关的package. 举例，支持超时kill的shell命令执行
+    cup.util 各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器等。
+    cup.thirdp 第三方的库依赖支持
+    cup.services 延时及queue执行器、内存池、心跳service等。
 
 *B. 如下Module:* 
 
