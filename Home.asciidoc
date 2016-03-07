@@ -32,4 +32,4 @@ Welcome to the CUP wiki!
       * Httplib2 http://code.google.com/p/httplib2/ (under MIT license)                                
               
                                                                                                                                                                              
-docs中有详细的网页版库文档， 欢迎查看。 
+欢迎查看文档 http://docs.iobusy.com/docs/cup/
