@@ -72,14 +72,120 @@ INFO:    2017-02-06 19:35:54,242 * [16561:140543940048640] [cup_log_test.py:36] 
 DEBUG:   2017-02-06 19:35:54,243 * [16561:140543940048640] [cup_log_test.py:40] debug 
 ```
 
+## 1.3 cup.res 获取linux机器资源类相关信息
+举例， 获得当前机器cpu/mem/net统计信息。 进程资源信息（所有/proc/pid能拿到的资源信息)
+### 具体文档介绍
 
-##1.1 cup.jenkinslib
+> > > http://docs.iobusy.com/docs/cup/cup.res.html
 
-> > > 能够与JenkinsLib进行交互，获取、操作jenkins job
+### 代码示例：
+
+```python
+# 1. 获取系统信息， 可以获取cpu mem network_speed等等
+import cup
+# 计算60内cpu的使用情况。
+from cup.res import linux
+cpuinfo = linux.get_cpu_usage(intvl_in_sec=60)
+print cpuinfo.usr
+
+# get_meminfo函数取得系统Mem信息的回返信息。 是个namedtuple
+# total, available, percent, used, free, active, inactive, buffers, cached是她的属性
+
+from cup.res import linux
+meminfo = linux.get_meminfo()
+print meminfo.total
+print meminfo.available
+
+# 获取系统其他信息， 如启动时间、cpu情况、网卡情况等
+cup.res.linux.get_boottime_since_epoch()# Returns:	回返自从epoch以来的时间。 以秒记.
+cup.res.linux.get_cpu_nums()[source] # 回返机器的CPU个数信息
+
+cup.res.linux.get_cpu_usage(intvl_in_sec=1) # 取得下个intvl_in_sec时间内的CPU使用率信息 回返CPUInfo
+
+cup.res.linux.get_kernel_version() # 拿到Linux系统的kernel信息， 回返是一个三元组 e.g.(‘2’, ‘6’, ‘32’):
+
+cup.res.linux.get_meminfo() # 获得当前系统的内存信息， 回返MemInfo数据结构。
+
+cup.res.linux.get_net_recv_speed(str_interface, intvl_in_sec) # 获得某个网卡在intvl_in_sec时间内的收包速度
+
+cup.res.linux.get_net_through(str_interface) # 获取网卡的收发包的统计信息。 回返结果为(rx_bytes, tx_bytes)
+
+cup.res.linux.get_net_transmit_speed(str_interface, intvl_in_sec=1) # 获得网卡在intvl_in_sec时间内的网络发包速度
+
+print cup.res.linux.get_net_transmit_speed('eth1', 5)
+
+cup.res.linux.get_swapinfo() # 获得当前系统的swap信息
+
+cup.res.linux.net_io_counters() # net io encounters
+```
+
+```python
+# 2. 获取进程相关信息， 移植自psutil，可以获取/proc/xxxpid进程内的所有信息
+# 也可以获取该进程下所有子进程相关的信息, 详见代码
+get_connections(*args, **kwargs)
+
+get_cpu_times(*args, **kwargs)
+
+get_ext_memory_info(*args, **kwargs)
+
+get_memory_info(*args, **kwargs)
+
+get_memory_maps()
+
+get_num_ctx_switches(*args, **kwargs)[source]
+
+get_num_fds(*args, **kwargs)[source]
+
+get_open_files(*args, **kwargs)[source]
+
+get_process_cmdline(*args, **kwargs)[source]
+
+get_process_create_time(*args, **kwargs)[source]
+
+get_process_cwd(*args, **kwargs)[source]
+
+get_process_exe()[source]
+获得进程的Exe信息。 如果这个进程是个daemon，请使用get_process_name
+
+get_process_gids(*args, **kwargs)[source]
+
+get_process_io_counters(*args, **kwargs)[source]
+
+get_process_name(*args, **kwargs)[source]
+
+get_process_nice(*args, **kwargs)[source]
+
+get_process_num_threads(*args, **kwargs)[source]
+
+get_process_ppid(*args, **kwargs)[source]
+
+get_process_status(*args, **kwargs)[source]
+
+get_process_threads(*args, **kwargs)[source]
+
+get_process_uids(*args, **kwargs)[source]
+
+nt_mmap_ext alias of mmap
+
+nt_mmap_grouped alias of mmap
+```
+
+
+## 1.4 cup.shell 操作shell命令相关的package.
+
+> > > 举例，支持超时kill的shell命令执行
 
 ### 具体文档介绍
 
-> > > http://docs.iobusy.com/docs/cup/cup.jenkinslib.html
+> > > http://docs.iobusy.com/docs/cup/cup.shell.html
+
+import cup
+shelltool = cup.shell.ShellExec()
+print shelltool.run('/bin/ls', timeout=1)
+
+
+
+
     
 ### 代码示例：
 
@@ -186,10 +292,11 @@ print net.get_hostip('abc.test.com')
 ```
 
 
-## cup.res 
-机器资源相关package. 举例， 获得当前机器cpu/mem/net统计信息。 进程资源信息（所有/proc/pid能拿到的资源信息)
-## cup.shell 
-操作shell命令相关的package. 举例，支持超时kill的shell命令执行
+
+
+
+
+
 ## cup.util 
 各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器等。
 ## cup.thirdp 第三方的库依赖支持
