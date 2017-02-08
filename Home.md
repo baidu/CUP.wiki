@@ -179,15 +179,30 @@ nt_mmap_grouped alias of mmap
 
 > > > http://docs.iobusy.com/docs/cup/cup.shell.html
 
+###  代码示例
+```python
+# 特色示例
+# 1. 拥有超时控制的shell执行. 超时shell命令会被kill (SIGTERM)
 import cup
 shelltool = cup.shell.ShellExec()
 print shelltool.run('/bin/ls', timeout=1)
 
+# 2. 其他类，比如使用rm -rf删除某路径，获取文件MD5等
+cup.shell.md5file(filename) # 计算一个文件的md5值。返回32位长的hex字符串。
 
+cup.shell.kill9_byname(strname) # kill -9 process by name
 
+cup.shell.del_if_exist(path) # 如果文件/目录/symlink存在则删除他们
 
-    
-### 代码示例：
+# 3. 进行远程shell操作 （内部调用了pexpect)
+
+# 具体参照 http://docs.iobusy.com/docs/cup/cup.shell.html#module-cup.shell.expect
+# 其中exit_status为本地ssh命令退出码， remote_status为远程的退出码
+```
+
+## 1.5 cup.util util类package - 线程池、唯一码||自增线程安全生成器、自动等待&超时触发器等
+各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器
+
 
 
 ```python
@@ -297,8 +312,7 @@ print net.get_hostip('abc.test.com')
 
 
 
-## cup.util 
-各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器等。
+
 ## cup.thirdp 第三方的库依赖支持
 ## cup.services 延时及queue执行器、内存池、心跳service等。
 
