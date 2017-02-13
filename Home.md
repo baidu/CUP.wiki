@@ -201,10 +201,148 @@ cup.shell.del_if_exist(path) # 如果文件/目录/symlink存在则删除他们
 ```
 
 ## 1.5 cup.util util类package - 线程池、唯一码||自增线程安全生成器、自动等待&超时触发器等
-各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器
+
+> > > 各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器
+
+### 具体文档介绍
+
+> > > http://docs.iobusy.com/docs/cup/cup.util.html  总览
+> > > http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.autowait 阻塞直到超时或者某事件发生
+> > > http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.threadpool 线程池文档
+> > > http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.thread 可打断线程
+
+```python
+
+#1 支持类型丰富、带内嵌套、数组的文档
+# test.conf
+# 第一层，Global layer, key:value
+host: abc.com
+port: 12345
+# 1st layer [monitor]
+@disk: /home/data0
+@disk: /home/data1
+
+# 第二层配置 conf_dict['section']
+[section]
+    # 支持数组 conf_dict['section']['disk'] =>是个一维数组
+    @disk: /home/disk/disk1
+    @disk: /home/disk/disk2
+    # 支持层级数组  conf_dict['section']['ioutil'] => 是个一维数组
+    [@ioutil]
+        util: 80   # accessed by conf_dict['section']['ioutil'][0]['util']
+    [@ioutil]
+        util: 60
 
 
+[monitor]
+    timeout: 100
+    regex:  sshd
+    # 2nd layer that belongs to [monitor]
+    # 第三层配置  conf_dict['monitor']['timeout']
+    [.timeout]
+        # key:value in timeout
+        max: 100
+        # 3rd layer that belongs to [monitor] [timeout]
+        [..handler]
+            default: exit
 
+# 2. 使用线程池scp分发文件
+class CRemote(object):
+    """
+    handle remote things
+    """
+    def __init__(self, username, password, retry=0):
+        self._username =  username
+        self._passwd = password
+        self._wget_retry = retry
+        self._thdpool = threadpool.ThreadPool(minthreads=2, maxthreads=4)
+        self._generator = generator.CGeneratorMan()
+
+
+    # pylint: disable=R0913
+    def _thread_scp_dir_by_tarfile(self,
+            hostname, dst, tarpath, ret_list, timeout
+        ):
+        """
+        do sth in a thread。 执行该scp命令的实际线程. 执行scp
+        """
+        if os.path.normpath(dst) == '/':
+            raise IOError('You CANNOT delete root /')
+        tarfile_name = os.path.basename(tarpath)
+        log.info('to mkdir in case it does not exists:{0}'.format(dst))
+        cmd = 'mkdir -p {0};'.format(dst, dst)
+        ret = self.remote(hostname, cmd, 10)
+        ret['hostname'] = hostname
+        if ret['exitstatus'] != 0 or ret['remote_exitstatus'] != 0:
+            log.critical('mkdir dst failed, error info:{0}'.format(ret))
+            ret_list.append(ret)
+            return
+        log.info('scp_dir_by_tarfile, src tarfile:{0} dst:{1}'.format(
+            tarpath, dst)
+        )
+        ret = self.lscp(tarpath, hostname, dst)
+        ret['hostname'] = hostname
+        if ret['exitstatus'] != 0 or ret['remote_exitstatus'] != 0:
+            log.critical('lscp failed, error info:{0}'.format(ret))
+            ret_list.append(ret)
+        else:
+            cmd = 'cd {0}; tar zxf {1}; rm -f {2}'.format(
+                dst, tarfile_name, tarfile_name
+            )
+            ret = self.remote(hostname, cmd, timeout=timeout)
+            ret['hostname'] = hostname
+            ret_list.append(ret)
+            log.info('succeed to scp dir, hostname:{0}'.format(hostname))
+        return
+
+    def scp_hosts_dir_by_tarfile(self,
+        src, hosts, dst, tempfolder, tarfile_name=None, timeout=600
+    ):
+        """
+        scp a folder to multiple hosts
+        使用线程池，多线程并发的scp拷贝本地目录到远程机器目录
+
+        :hosts:
+            hosts that will be scped
+        :tempfolder:
+            temp folder which will store tar file temporarily.
+        """
+        src = os.path.normpath(src)
+        if tarfile_name is None:
+            tarfile_name = '{0}.{1}.tar.gz'.format(
+                net.get_local_hostname(), time.time()
+            )
+        src_folder_name = os.path.basename(src)
+        name = '{0}/{1}'.format(tempfolder, tarfile_name)
+        log.info('to compress folder into tarfile:{0}'.format(name))
+        with tarfile.open(tempfolder + '/' + tarfile_name, 'w:gz') as tar:
+            tar.add(src, src_folder_name)
+
+        ret_list = []
+        # 启动线程池
+        self._thdpool.start()
+        for hostname in hosts:
+            # 像线程池扔作业
+            self._thdpool.add_1job(
+                self._thread_scp_dir_by_tarfile,
+                hostname,
+                dst,
+                name,
+                ret_list,
+                timeout
+            )
+        time.sleep(2) 
+        # 完成后，等待线程池关闭
+        self._thdpool.stop()  # 注意，线程池也提供try_stop接口，具体可以看文档
+        # if not ret:
+        #     errmsg = 'failed to stop threadpool while dispath files'
+        #     content = errmsg
+        #     petaqa.peta.lib.common.send_mail(errmsg, content)
+        #     log.error(errmsg)
+        #     log.error(content)
+        os.unlink(name)
+        return ret_list
+```
 ```python
 import cup
 import cup.jenkinslib
@@ -305,8 +443,6 @@ print net.getip_byinterface('xgbe0')   # 万兆网卡
 print net.get_hostip('abc.test.com')
 
 ```
-
-
 
 
 
