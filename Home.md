@@ -207,26 +207,26 @@ cup.shell.del_if_exist(path) # 如果文件/目录/symlink存在则删除他们
 ### 具体文档介绍
 
 > > > http://docs.iobusy.com/docs/cup/cup.util.html  总览
-> > > http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.autowait 阻塞直到超时或者某事件发生
-> > > http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.threadpool 线程池文档
-> > > http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.thread 可打断线程
+* http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.autowait 阻塞直到超时或者某事件发生
+* http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.threadpool 线程池文档
+* http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.thread 可打断线程
 
 ```python
 
-#1 支持类型丰富、带内嵌套、数组的文档
+#1 支持类型丰富、带内嵌套、数组的文档 http://docs.iobusy.com/docs/cup/cup.util.html#cup.util.conf.Configure2Dict
 # test.conf
 # 第一层，Global layer, key:value
 host: abc.com
 port: 12345
 # 1st layer [monitor]
-@disk: /home/data0
-@disk: /home/data1
+@disk: sda
+@disk: sdb
 
 # 第二层配置 conf_dict['section']
 [section]
     # 支持数组 conf_dict['section']['disk'] =>是个一维数组
-    @disk: /home/disk/disk1
-    @disk: /home/disk/disk2
+    @disk: sda
+    @disk: sdb
     # 支持层级数组  conf_dict['section']['ioutil'] => 是个一维数组
     [@ioutil]
         util: 80   # accessed by conf_dict['section']['ioutil'][0]['util']
@@ -342,46 +342,20 @@ class CRemote(object):
         #     log.error(content)
         os.unlink(name)
         return ret_list
-```
-```python
-import cup
-import cup.jenkinslib
 
-############### quick start ###############
-jenkins = cup.jenkinslib.Jenkins('cup.jenkins.baidu.com')
-
-job = jenkins['cup_quick']
-print job.name, job.last_stable_build_number, job.description
-print job[5], job["lastSuccessBuild"], job.last_stable_build
-
-qi = job.invoke()
-build = qi.block_until_building()
-print build.name, build.number, build.timestamp
-
-try:
-    build.block_until_complete(timeout=20)
-except cup.jenkinslib.RunTimeout as err:
-    print "timeout:", err
-    build.stop()
-
-print build.duration, build.result, build.description
-
-build.description = "new description"
-
-jenkins.enable_ftp('ftp.baidu.com', 'cup', 'password', 22)
-with build.ftp_artifacts as af:
-    af['artifacts_path'].download('./local_path')
+# 3. 生成唯一码、唯一数等
+# http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.generator
 
 ```
 
-## 1.2 cup.net 
+## 1.6 cup.net 网络操作相关的package. 
 
-网络操作相关的package. 两个重要部分： 
+> > > 两个重要部分： 
 
 * a. 网卡信息获取、路由信息获取、socket参数设置
 * b. 异步消息通信协议支持
 
-### 1.2.1 网卡信息获取、路由信息获取、socket设置
+### 1.6.1 网卡信息获取、路由信息获取、socket设置
 
 ### 具体文档介绍
 
@@ -444,29 +418,290 @@ print net.get_hostip('abc.test.com')
 
 ```
 
+### 1.6.2 异步网络消息通信库
+
+### 具体文档介绍
+
+> > > http://docs.iobusy.com/docs/cup/cup.net.async.html#module-cup.net.async.msgcenter
+
+### 代码示例：
+> > > http://blog.iobusy.com/?p=188
+异步消息库属于专用且较为复杂的通信库，为高吞吐、高效网络通信场景使用，请注意你的使用场景是否匹配
 
 
+## 1.7 cup.decorators 进行函数、类修饰的module
+
+举例，一键变类为Singleton类。
 
 
+## 1.8 cup.jenkinslib 与持续集成平台进行API操作
 
-## cup.thirdp 第三方的库依赖支持
-## cup.services 延时及queue执行器、内存池、心跳service等。
+### 代码示例：
 
-*2. 如下Module:* 
+```python
+import cup
+import cup.jenkinslib
 
-    cup.decorators 进行函数、类修饰的module. 举例，一键变类为Singleton类。
+############### quick start ###############
+jenkins = cup.jenkinslib.Jenkins('cup.jenkins.baidu.com')
+
+job = jenkins['cup_quick']
+print job.name, job.last_stable_build_number, job.description
+print job[5], job["lastSuccessBuild"], job.last_stable_build
+
+qi = job.invoke()
+build = qi.block_until_building()
+print build.name, build.number, build.timestamp
+
+try:
+    build.block_until_complete(timeout=20)
+except cup.jenkinslib.RunTimeout as err:
+    print "timeout:", err
+    build.stop()
+
+print build.duration, build.result, build.description
+
+build.description = "new description"
+
+jenkins.enable_ftp('ftp.baidu.com', 'cup', 'password', 22)
+with build.ftp_artifacts as af:
+    af['artifacts_path'].download('./local_path')
+
+```
+
+## 1.9 cup.thirdp 第三方的库依赖支持
+
+## 1.10 cup.services 通用service类库
+
+> > > 各类延时、queue执行器、内存池、心跳service等
+
+### 具体文档介绍
+http://docs.iobusy.com/docs/cup/cup.services.html
+
+### 代码示例
+
+```python
+# 1. Buffer内存缓冲以及Bufferpool内存缓冲池
+# http://docs.iobusy.com/docs/cup/cup.services.html#module-cup.services.buffers
+# 由于Python内存管理的特点，在比如网络通信以及频繁（稍大）内存的申请释放时候会退化为malloc/free。 具体可见两篇比较好的解释文章：
+#  (a). stackflow的关于什么时候可以用bytearray
+# http://stackoverflow.com/questions/9099145/where-are-python-bytearrays-used
+
+#  (b). Python的内存管理
+
+#  http://leyafo.logdown.com/posts/159345-python-memory-management
+
+# 这个时候直接使用str来存储效率低下，但好消息是python原生提供了bytearray这样的数据结构。利用她mutable可变的特性做成Buffer，进一步组成Bufferpool内存缓存池，非常适配频繁申请释放较大内存的场景。
+
+import os                                                                                           
+import sys                                                                                          
+import logging                                                                                      
+                                                                                                    
+_TOP = os.path.dirname(os.path.abspath(__file__)) + '/../'                                          
+sys.path.insert(0, _TOP)                                                                            
+                                                                                                    
+from cup.services import buffers                                                                    
+from cup import unittest                                                                            
+                                                                                                    
+class CTestServiceBuffer(unittest.CUTCase):                                                         
+    """                                                                                             
+    service buffer                                                                                  
+    """                                                                                             
+    def __init__(self):                                                                             
+        super(self.__class__, self).__init__()                                                      
+        self._buffpool = buffers.BufferPool(                                                        
+            buffers.MEDIUM_BLOCK_SIZE,                                                              
+            102400,                                                                                 
+        )                                                                                                                                                                                
+                                                                                                    
+    def test_run(self):                                                                             
+        """test_run"""                                                                              
+        ret, buff = self._buffpool.allocate(102401)  # 回返的是Buffer数据结构                                                
+        unittest.assert_eq(ret, False)                                                              
+                                                                                                    
+        ret, buff = self._buffpool.allocate(10)                                                     
+        unittest.assert_eq(ret, True)                                                               
+        # pylint: disable=W0212                                                                     
+        unittest.assert_eq(self._buffpool._used_num, 10)                                            
+        unittest.assert_eq(self._buffpool._free_num, 102390)                                        
+        ret = buff.set('a' * 10 * buffers.MEDIUM_BLOCK_SIZE)  # Buffer数据结构支持set语义                                   
+        unittest.assert_eq(ret[0], True)                                                            
+        ret = buff.set('a' * (10 * buffers.MEDIUM_BLOCK_SIZE + 1))                                  
+        unittest.assert_ne(ret[0], True)                                                            
+        self._buffpool.deallocate(buff)     # 归还buffer到线程池                                                       
+        # pylint: disable=W0212                                                                     
+        unittest.assert_eq(self._buffpool._used_num, 0)                                             
+        unittest.assert_eq(self._buffpool._free_num, 102400)                                        
+        unittest.assert_eq(len(self._buffpool._free_list), 102400)                                  
+        unittest.assert_eq(len(self._buffpool._used_dict), 0) 
+
+import os                                                                                           
+import sys                                                                                          
+import logging                                                                                      
+                                                                                                    
+_TOP = os.path.dirname(os.path.abspath(__file__)) + '/../'                                          
+sys.path.insert(0, _TOP)                                                                            
+                                                                                                    
+from cup.services import buffers                                                                    
+from cup import unittest                                                                            
+                                                                                                    
+class CTestServiceBuffer(unittest.CUTCase):                                                         
+    """                                                                                             
+    service buffer                                                                                  
+    """                                                                                             
+    def __init__(self):                                                                             
+        super(self.__class__, self).__init__()                                                      
+        self._buffpool = buffers.BufferPool(                                                        
+            buffers.MEDIUM_BLOCK_SIZE,                                                              
+            102400,                                                                                 
+        )                                                                                                                                                                                
+                                                                                                    
+    def test_run(self):                                                                             
+        """test_run"""                                                                              
+        ret, buff = self._buffpool.allocate(102401)  # 回返的是Buffer数据结构                                                
+        unittest.assert_eq(ret, False)                                                              
+                                                                                                    
+        ret, buff = self._buffpool.allocate(10)                                                     
+        unittest.assert_eq(ret, True)                                                               
+        # pylint: disable=W0212                                                                     
+        unittest.assert_eq(self._buffpool._used_num, 10)                                            
+        unittest.assert_eq(self._buffpool._free_num, 102390)                                        
+        ret = buff.set('a' * 10 * buffers.MEDIUM_BLOCK_SIZE)  # Buffer数据结构支持set语义                                   
+        unittest.assert_eq(ret[0], True)                                                            
+        ret = buff.set('a' * (10 * buffers.MEDIUM_BLOCK_SIZE + 1))                                  
+        unittest.assert_ne(ret[0], True)                                                            
+        self._buffpool.deallocate(buff)     # 归还buffer到线程池                                                       
+        # pylint: disable=W0212                                                                     
+        unittest.assert_eq(self._buffpool._used_num, 0)                                             
+        unittest.assert_eq(self._buffpool._free_num, 102400)                                        
+        unittest.assert_eq(len(self._buffpool._free_list), 102400)                                  
+        unittest.assert_eq(len(self._buffpool._used_dict), 0) 
+ 
+
+# 2. Exec执行器
+
+# 3. 延迟执行器
+
+#  谁没有延迟个XX秒，或者周期性XX秒后执行某件事情的需求呢？
+
+from cup import log                                                                                                
+from cup.services import executor                                                                                  
+                                                                                                                                                                                                      
+class TestMyCase(unittest.CUTCase):                                                                                
+    """                                                                                                            
+    test class for cup                                                                                             
+    """                                                                                                            
+    def __init__(self):                                                                                            
+        super(self.__class__, self).__init__(                                                                      
+            './test.log', log.DEBUG                                                                                
+        )                                                                                                          
+        log.info('Start to run ' + str(__file__))                                                                  
+        self._executor = executor.ExecutionService(                                                                
+        )                                                                                                          
+                                                                                                                   
+    def setup(self):                                                                                               
+        """                                                                                                        
+        setup                                                                                                      
+        """                                                                                                        
+        self._executor.run()                                                                                       
+        self._info = time.time()                                                                                   
+                                                                                                                   
+    def _change_data(self, data=None):                                                                             
+        self._info = time.time() + 100                                                                             
+                                                                                                                   
+    def test_run(self):                                                                                            
+        """                                                                                                        
+        @author: maguannan                                                                                         
+        """                                  
+        self._executor.delay_exec(5, self._change_data, 1)  # 延迟5秒执行某个函数， 同时支持函数参数传递                                        
+        time.sleep(2)                                                                               
+        assert time.time() &gt; self._info                                                             
+        time.sleep(5)                                                                               
+        assert time.time() &lt; self._info                                                             
+                                                                                                    
+    def teardown(self):                                                                             
+        """                                                                                         
+        teardown                                                                                    
+        """                                                                                         
+        cup.log.info('End running ' + str(__file__))                                                
+        self._executor.stop()                                                                       
+                                                                                                    
+if __name__ == '__main__':                                                                          
+    cup.unittest.CCaseExecutor().runcase(TestMyCase())                                              
+                                                                                                    
+from cup import log                                                                                                
+from cup.services import executor                                                                                  
+                                                                                                                   
+                                                                                                                   
+class TestMyCase(unittest.CUTCase):                                                                                
+    """                                                                                                            
+    test class for cup                                                                                             
+    """                                                                                                            
+    def __init__(self):                                                                                            
+        super(self.__class__, self).__init__(                                                                      
+            './test.log', log.DEBUG                                                                                
+        )                                                                                                          
+        log.info('Start to run ' + str(__file__))                                                                  
+        self._executor = executor.ExecutionService(                                                                
+        )                                                                                                          
+                                                                                                                   
+    def setup(self):                                                                                               
+        """                                                                                                        
+        setup                                                                                                      
+        """                                                                                                        
+        self._executor.run()                                                                                       
+        self._info = time.time()                                                                                   
+                                                                                                                   
+    def _change_data(self, data=None):                                                                             
+        self._info = time.time() + 100                                                                             
+                                                                                                                   
+    def test_run(self):                                                                                            
+        """                                                                                                        
+        @author: maguannan                                                                                         
+        """                                  
+        self._executor.delay_exec(5, self._change_data, 1)  # 延迟5秒执行某个函数， 同时支持函数参数传递                                        
+        time.sleep(2)                                                                               
+        assert time.time() &gt; self._info                                                             
+        time.sleep(5)                                                                               
+        assert time.time() &lt; self._info                                                             
+                                                                                                    
+    def teardown(self):                                                                             
+        """                                                                                         
+        teardown                                                                                    
+        """                                                                                         
+        cup.log.info('End running ' + str(__file__))                                                
+        self._executor.stop()                                                                       
+                                                                                                    
+if __name__ == '__main__':                                                                          
+    cup.unittest.CCaseExecutor().runcase(TestMyCase())                                              
+                                                                                                    
+
+# 3. QueueExec排队方式执行
+# 支持排队执行某些带参数传递的函数，执行的并发度取决于执行器进行初始化的时候的线程数设置.排队执行器支持高优任务插队，urgency=0时自动插入到队首。 默认urgency=1
+
+# 只要queue给执行器后，就喝个咖啡去吧。
+
+def queue_exec(self, function, data, urgency=1):                                                               
+        """                                                                                                        
+        execute function in a queue. Functions will be queued in line to                            
+        be scheduled.                                                                                              
+                                                                                                                   
+        urgency := [0|1|2]. 0 is most urgent. 1 is normal. 2 is lest urgent                         
+        """                                                                                                        
+        task_data = (urgency, (function, data))                                                                    
+        self.__exec_queue.put(task_data) 
+```
+# 2. 其他内部module
     cup.err cup基础库相关的异常module.
     cup.const  静态不可变变量支持
     cup.oper 命令操作类相关module. 举例，cup.oper.rmrf、进程存在性检查、pid获取等等.
     cup.timeplus 时间相关module. 简化time操作函数。
-    cup.unittest unit-test相关操作module. 实现了市面上常见的assert类型并提供cup独有的UT类
 
-
-*3. Installation*
+# 3. Installation*
                                                                                      
     - run # python setup.py install                                                                    
                                                                                                        
-*4. Reference*
+# 4. Reference*
                                                                                          
     - CUP use pexpect and httplib.                                                                     
       * Pexpect http://pexpect.sourceforge.net/ (under MIT license)                                    
