@@ -99,6 +99,8 @@ print meminfo.available
 # 获取系统其他信息， 如启动时间、cpu情况、网卡情况等
 cup.res.linux.get_boottime_since_epoch()# Returns:	回返自从epoch以来的时间。 以秒记.
 cup.res.linux.get_cpu_nums()[source] # 回返机器的CPU个数信息
+cup.res.linux.get_disk_usage_all() # 拿到/目录的使用信息， 回返是一个字典
+cup.res.linux.get_disk_info() # 拿到Linux系统的所有磁盘信息
 
 cup.res.linux.get_cpu_usage(intvl_in_sec=1) # 取得下个intvl_in_sec时间内的CPU使用率信息 回返CPUInfo
 
