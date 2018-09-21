@@ -3,7 +3,7 @@
 * Pep8 code style check should be passed
 * Function docstring should be allied with sphinx formats:
 
-
+```python
     def lock(self, blocking=True):                                                                     
           """                                                                                            
           lock the file                                                                                  
@@ -18,7 +18,7 @@
           flags = 0x1                                                                                    
           if FILELOCK_SHARED == self._locktype:                                                          
               flags = FILELOCK_SHARED         
-
+```
  
 
 
