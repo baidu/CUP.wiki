@@ -6,7 +6,8 @@
 ```python
       def lock(self, msg, blocking=True):                                                                     
           """                                                                                            
-          lock the file                                                                               
+          lock the file 
+                                                                              
           :param msg:
               Msg that will be logged.                                                                                            
           :param blocking:                                                                            
@@ -24,7 +25,8 @@
 ```
  
 
-
 # 2. Write your code
 
 # 3. Start a pull
+* Commit the code changes
+* Start a pull
