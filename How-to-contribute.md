@@ -4,10 +4,11 @@
 * Function docstring should be allied with sphinx formats
 
 ```python
-      def lock(self, blocking=True):                                                                     
+      def lock(self, msg, blocking=True):                                                                     
           """                                                                                            
           lock the file                                                                               
-                                                                                                      
+          :param msg:
+              Msg that will be logged.                                                                                            
           :param blocking:                                                                            
               If blocking is True, will block there until cup gets the lock.                          
               True by default.                                                                        
