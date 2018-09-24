@@ -1,6 +1,6 @@
 Welcome to the CUP wiki!
 
-#1.基础库介绍
+# 1.基础库介绍
 
 目前基础库包含如下大的Package[每类包含若干小的package及module].
 
@@ -10,7 +10,7 @@ ___排序按照常用->较常用->专用___
 
 ### 具体文档介绍
 
-> > > http://docs.iobusy.com/docs/cup/cup.html#module-cup.mail
+> http://docs.iobusy.com/docs/cup/cup.html#module-cup.mail
     
 ### 代码示例：
 
@@ -40,11 +40,11 @@ mailer.sendmail(
 ```
 
 ## 1.2 cup.log 简单好用的cup log函数
-> > > 去除复杂log设置，即开即用
+> 去除复杂log设置，即开即用
 
 ### 具体文档介绍
 
-> > > http://docs.iobusy.com/docs/cup/cup.html#module-cup.log
+> http://docs.iobusy.com/docs/cup/cup.html#module-cup.log
     
 ### 代码示例：
 
@@ -76,7 +76,7 @@ DEBUG:   2017-02-06 19:35:54,243 * [16561:140543940048640] [cup_log_test.py:40] 
 举例， 获得当前机器cpu/mem/net统计信息。 进程资源信息（所有/proc/pid能拿到的资源信息)
 ### 具体文档介绍
 
-> > > http://docs.iobusy.com/docs/cup/cup.res.html
+> http://docs.iobusy.com/docs/cup/cup.res.html
 
 ### 代码示例：
 
@@ -175,11 +175,11 @@ nt_mmap_grouped alias of mmap
 
 ## 1.4 cup.shell 操作shell命令相关的package.
 
-> > > 举例，支持超时kill的shell命令执行
+> 举例，支持超时kill的shell命令执行
 
 ### 具体文档介绍
 
-> > > http://docs.iobusy.com/docs/cup/cup.shell.html
+> http://docs.iobusy.com/docs/cup/cup.shell.html
 
 ###  代码示例
 ```python
@@ -204,11 +204,11 @@ cup.shell.del_if_exist(path) # 如果文件/目录/symlink存在则删除他们
 
 ## 1.5 cup.util util类package - 线程池、唯一码||自增线程安全生成器、自动等待&超时触发器等
 
-> > > 各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器
+> 各类util类pacakge。举例，线程池，conf（对应c++ Configure及hdfs xxx.xml),生成器、自动等待触发器
 
 ### 具体文档介绍
 
-> > > http://docs.iobusy.com/docs/cup/cup.util.html  总览
+> http://docs.iobusy.com/docs/cup/cup.util.html  总览
 * http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.autowait 阻塞直到超时或者某事件发生
 * http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.threadpool 线程池文档
 * http://docs.iobusy.com/docs/cup/cup.util.html#module-cup.util.thread 可打断线程
@@ -352,7 +352,7 @@ class CRemote(object):
 
 ## 1.6 cup.net 网络操作相关的package. 
 
-> > > 两个重要部分： 
+> 两个重要部分： 
 
 * a. 网卡信息获取、路由信息获取、socket参数设置
 * b. 异步消息通信协议支持
@@ -361,7 +361,7 @@ class CRemote(object):
 
 ### 具体文档介绍
 
-> > > http://docs.iobusy.com/docs/cup/cup.net.html
+> http://docs.iobusy.com/docs/cup/cup.net.html
     
 ### 代码示例：
 
@@ -424,10 +424,10 @@ print net.get_hostip('abc.test.com')
 
 ### 具体文档介绍
 
-> > > http://docs.iobusy.com/docs/cup/cup.net.async.html#module-cup.net.async.msgcenter
+> http://docs.iobusy.com/docs/cup/cup.net.async.html#module-cup.net.async.msgcenter
 
 ### 代码示例：
-> > > http://blog.iobusy.com/?p=188
+> http://blog.iobusy.com/?p=188
 异步消息库属于专用且较为复杂的通信库，为高吞吐、高效网络通信场景使用，请注意你的使用场景是否匹配
 
 
@@ -475,7 +475,7 @@ with build.ftp_artifacts as af:
 
 ## 1.10 cup.services 通用service类库
 
-> > > 各类延时、queue执行器、内存池、心跳service等
+> 各类延时、queue执行器、内存池、心跳service等
 
 ### 具体文档介绍
 http://docs.iobusy.com/docs/cup/cup.services.html
