@@ -1,4 +1,6 @@
-Welcome to the CUP wiki!
+Welcome to the CUP wiki! 
+
+You can also visit **[http://cup.iobusy.com](http://cup.iobusy.com)** for more details.
 
 # 1.基础库介绍
 
